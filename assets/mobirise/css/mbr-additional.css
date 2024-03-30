@@ -1366,7 +1366,7 @@ section.lazy-placeholder:after {
 .cid-rlf1zGD2zy {
   padding-top: 30px;
   padding-bottom: 120px;
-  background-color: #4d4d4d;
+  background-image: url("../../../assets/images/lunchalert-cutleryicon-transparent-502x502.png");
   position: relative;
   overflow: hidden;
 }
@@ -1455,6 +1455,9 @@ section.lazy-placeholder:after {
   .cid-rlf1zGD2zy svg {
     top: -9rem;
   }
+}
+.cid-rlf1zGD2zy .card-title {
+  color: #b91a15;
 }
 .cid-rlqCPctPIN {
   padding-top: 60px;
