@@ -1008,8 +1008,6 @@ section.lazy-placeholder:after {
   }
 }
 .cid-rleMYSmADg {
-  padding-top: 45px;
-  padding-bottom: 30px;
   background-color: #efefef;
   position: relative;
   overflow: hidden;
@@ -1027,7 +1025,7 @@ section.lazy-placeholder:after {
   fill: #f1e3e2 !important;
 }
 .cid-rleMYSmADg #e6_circle {
-  fill: #b91a15 !important;
+  fill: #ffd2d1 !important;
 }
 @keyframes orbit {
   from {
