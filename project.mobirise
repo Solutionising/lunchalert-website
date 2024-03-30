@@ -64,7 +64,7 @@
     "siteUrl": "https://lunchalert.me",
     "sitemapSwitcherAuto": "on",
     "cssOptimize": true,
-    "favicon": "@PROJECT_PATH@/assets/images/lunchalert-cutleryicon-transparent-128x128.png",
+    "favicon": "@PROJECT_PATH@/assets/images/lunchalert-cutleryicon-transparent-128x128-1.png",
     "lazyLoad": false,
     "lazyType": "nothing",
     "cookiesAlert": {
