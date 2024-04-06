@@ -181,7 +181,7 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
                       longitude: inst.coords.longitude},
               options: {
                 draggable: $scope.editMode,
-                icon: "../markers/red_MarkerC.png"
+                icon: "/portal_admin/markers/red_MarkerC.png"
               },
               events: {
                 dragend: function (marker, eventName, args) {
@@ -311,8 +311,8 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
     var colour = markerColours[ vanNumber % 10 ];
     var letter = String.fromCharCode((vanNumber%26) +65);
     
-    //example built string: "../markers/blue_MarkerV.png"
-    return "../markers/" +colour+ "_Marker" +letter+ ".png";
+    //example built string: "/portal_admin/markers/blue_MarkerV.png"
+    return "/portal_admin/markers/" +colour+ "_Marker" +letter+ ".png";
   }
 
   function getMarkerIconSingle(arrival, pos) {
@@ -324,7 +324,7 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
     var colour = markerColours[ vanNumber % 10 ];
     var letter = String.fromCharCode((pos%26) +65);
 
-    return "../markers/" +colour+ "_Marker" +letter+ ".png";
+    return "/portal_admin/markers/" +colour+ "_Marker" +letter+ ".png";
   }
 
   /*************************** load Stops(), Saved Place Markers ****************************************/
@@ -356,7 +356,7 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
                           longitude: loc.longitude},
                   options: {
                     labelContent: object.get('name'),
-                    icon: "../markers/paleblue_MarkerS.png", 
+                    icon: "/portal_admin/markers/paleblue_MarkerS.png", 
                   }
             };
             $scope.stopsMarkers.push( marker );
