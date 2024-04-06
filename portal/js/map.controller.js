@@ -308,7 +308,7 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
     }) ;
     if (vanNumber==-1) vanNumber=25; /* if on van registered, go with Z marker */
 
-    var colour = markerColours[ vanNumber % 10 ];
+    var colour = markerColours[ vanNumber % 9 ];
     var letter = String.fromCharCode((vanNumber%26) +65);
     
     //example built string: "/portal_admin/markers/blue_MarkerV.png"
