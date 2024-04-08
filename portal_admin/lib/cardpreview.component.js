@@ -7,7 +7,7 @@ angular.module('lunchalert-portal')
     mywidth: '=',
     myheight: '='
   },
-  templateUrl: '../lib/templates/cardpreview.html',
+  templateUrl: '../templates/cardpreview.html',
   controller: ['$scope', '$timeout', function($scope, $timeout) {
     
     this.iframeid;
