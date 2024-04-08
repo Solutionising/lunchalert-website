@@ -230,7 +230,7 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
                       longitude: inst.coords.longitude},
               options: {
                 draggable: $scope.editMode,
-                icon: "../markers/red_MarkerC.png"
+                icon: "/portal_admin/markers/red_MarkerC.png"
               },
               events: {
                 dragend: function (marker, eventName, args) {
@@ -318,7 +318,7 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
                   options: {
                     /* label: "V", */
                     //labelContent: formatDate(new Date(object.createdAt)),
-                    icon: "../markers/blue_MarkerV.png"
+                    icon: "/portal_admin/markers/blue_MarkerV.png"
                   }
             };
             if ($scope.showArrivalTimes == true) {
