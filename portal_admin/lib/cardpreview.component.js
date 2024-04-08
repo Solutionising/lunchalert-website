@@ -62,7 +62,7 @@ angular.module('lunchalert-portal')
 <html>
   <head>
     <meta charset="utf-8">
-    <link href="../css/ionic.css" rel="stylesheet">
+    <link href="/portal/css/ionic.css" rel="stylesheet">
     <style>
       html,body { overflow: auto; }
     </style>
