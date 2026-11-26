@@ -144,31 +144,21 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
 
   /***************************** load Installs(), Customers Markers **************************************/
   function loadInstalls() {
-    // Get the Customer Installs data from the Parse server
-    var query = new Parse.Query(Parse.Installation);
-    var usr = Parse.User.current();
-    if ($scope.swm=="") {
-      var swm = usr.id;
-    }else{
-      var swm = $scope.swm;
-    }
-    //query.equalTo('vanId', vansid);
-    /* @Todo: Date range */
+    /* Date range */
     var fromDate=null, toDate=null;
     if ($scope.installFromDate!=null & $scope.installFromDate!="") {
-      //alert("scope.fromDate "+$scope.fromDate);
       fromDate=new Date($scope.installFromDate);
     }
+
     if ($scope.installToDate!=null & $scope.installToDate!="") {
       toDate=new Date($scope.installToDate);
       toDate.setHours(23); toDate.setMinutes(59); toDate.setSeconds(59); /* needs to be the end of this day to be inclusive */
     }
 
     Parse.Cloud.run("getCustInstalls", {
-        userid: swm, /* The S is put on by the cloud code; can ignore here */
-        dateFrom: fromDate, //$scope.dateFrom,
-        dateTo: toDate, //$scope.dateTo,
-        vanId: 0 //$scope.vanId
+        fromDate,
+        toDate,
+        ...($scope.swm ? {userId: $scope.swm}: {}),
     },{
       success:function(res) {
         for (var i = 0; i < res.length; i++) {
@@ -188,10 +178,10 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
                   //console.log(marker);
                   var objectId = marker.model.$parent.imarker.objectId; /* convoluted way, but it works */
                   Parse.Cloud.run("setInstallLocation", {
-                    userid: swm,
                     objectId: objectId,
                     lat: marker.getPosition().lat(),
-                    lon: marker.getPosition().lng()
+                    lon: marker.getPosition().lng(),
+                    ...($scope.swm ? {userId: $scope.swm}: {}),
                   },{
                     success: function(res){
                       console.log("successfully saved "+res)
@@ -223,75 +213,59 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
   }
 
   /*************************** load Arrivals(), Vendor Markers *****************************************/
-  function loadArrivals() {
-    // Get the Arrivals data from the Parse server
-    var Arrival = Parse.Object.extend("Arrival");
-    var query = new Parse.Query(Arrival);
-    if ($scope.swm=="") {
-      var usr = Parse.User.current();
-    }else{
-      var usr=new Parse.User();
-      usr.id = $scope.swm;
-    }
-
-    query.equalTo('vendor', usr);
-
-    /* Set a Date range */
+  async function loadArrivals() {
+    /* Date range */
+    let fromDate=null, toDate=null, vanId=null, result=null;
     if ($scope.arrivalFromDate!=null & $scope.arrivalFromDate!="") {
-      query.greaterThan("createdAt", new Date($scope.arrivalFromDate));
+      fromDate=new Date($scope.arrivalFromDate);
     }
     if ($scope.arrivalToDate!=null & $scope.arrivalToDate!="") {
-      var d=new Date($scope.arrivalToDate);
-      d.setHours(23); d.setMinutes(59); d.setSeconds(59); /* needs to be the end of this day to be inclusive */
-      query.lessThan("createdAt", d);
+      toDate=new Date($scope.arrivalToDate);
+      toDate.setHours(23); toDate.setMinutes(59); toDate.setSeconds(59); /* needs to be the end of this day to be inclusive */
     }
 
     if ($scope.selectedVan!=null & $scope.selectedVan!="") {
-      query.equalTo('vanId', $scope.vanList[$scope.selectedVan].vanId );
+      vanId = $scope.vanList[$scope.selectedVan].vanId;
     }
-    //var d = new Date(document.getElementById('fromdate').value)
-    //alert ("from date "+ d.getDate()+" "+ d.getMonth()+" "+ d.getFullYear() );
 
-    var singleMode=false
+    let singleMode=false
     if ($scope.arrivalToDate && $scope.arrivalToDate == $scope.arrivalFromDate && $scope.selectedVan) {
       singleMode=true
     }
 
-    query.limit(1000);  /* default is 100, but we need as many results as we can */
-
-    query.find({
-      success: function(res) {
-        console.log("Successfully retrieved " + res.length + " arrivals.");
-        if (singleMode) {
-          res.sort( function(a,b) {
-            return a.get('createdAt') < b.get('createdAt') ? 1 : -1
-          });
-        }
-        $scope.$apply(function () {
-          for (var i = 0; i < res.length; i++) {
-            var object = res[i];
-            var loc = object.get('location');
-            var marker = {
-                  id: i,
-                  coords: {latitude: loc.latitude,
-                          longitude: loc.longitude},
-                  options: {
-                    //label: "V",
-                    //labelContent: formatDate(new Date(object.createdAt)),
-                    icon: singleMode ? getMarkerIconSingle(object,i) : getMarkerIcon(object), 
-                  }
-            };
-            if ($scope.showArrivalTimes == true) {
-              var d=new Date(object.createdAt);
-              marker.options.labelContent = ""+digit2(d.getHours())+":"+digit2(d.getMinutes());
-            }
-            $scope.markers.push( marker );
+    try {
+      result = await Parse.Cloud.run("getCustInstalls", {
+        fromDate, toDate, vanId,
+        ...($scope.swm ? {userId: $scope.swm}: {}),
+      });
+    } catch(err) {
+      alert("get arrivals error: "+err.code+" "+err.message); return;
+    }
+    console.log("Successfully retrieved " + result.length + " arrivals.");
+    
+    if (singleMode) {
+      result.sort((a,b) => a.get('createdAt') < b.get('createdAt') ? 1 : -1);
+    }
+    $scope.$apply(function () {
+      result.forEach((arrival, index) => {
+        let loc = arrival.get('location');
+        let marker = {
+          id: index,
+          coords: { latitude: loc.latitude, longitude: loc.longitude },
+          options: {
+            //label: "V",
+            //labelContent: formatDate(new Date(arrival.createdAt)),
+            icon: singleMode ? getMarkerIconSingle(arrival, index) : getMarkerIcon(arrival), 
           }
-        });
-        console.log("Got "+res.length+" arrivals results.");
-      },
-      error: function(err) { alert("get arrivals error: "+err.code+" "+err.message); }
+        };
+        if ($scope.showArrivalTimes == true) {
+          let d=new Date(arrival.createdAt);
+          marker.options.labelContent = ""+digit2(d.getHours())+":"+digit2(d.getMinutes());
+        }
+        $scope.markers.push( marker );
+      });
     });
+    console.log("Got "+result.length+" arrivals results.");
   }
 
   var markerColours = ["blue", "brown", "darkgreen", "green", "orange", "pink", "purple", "red", "yellow"];
@@ -328,42 +302,30 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
   }
 
   /*************************** load Stops(), Saved Place Markers ****************************************/
-  function loadStops() {
-    // Get the Saved Places from the server
-    var Stop = Parse.Object.extend("Stop");
-    var query = new Parse.Query(Stop);
-    if ($scope.swm=="") {
-      var usr = Parse.User.current();
-    }else{
-      var usr=new Parse.User();
-      usr.id = $scope.swm;
+  async function loadStops() {
+    let result;
+    try {
+      result = await Parse.Cloud.run("getStops", {
+        ...($scope.swm ? {userId: $scope.swm}: {}),
+      });
+    } catch(err) {
+      alert("get Stops error: "+err.code+" "+err.message); return;
     }
 
-    query.equalTo('vendor', usr);
-
-    query.limit(1000);  /* default is 100, but we need as many results as we can */
-
-    query.find({
-      success: function(res) {
-        console.log("Successfully retrieved " + res.length + " stops.");
-        $scope.$apply(function () {
-          for (var i = 0; i < res.length; i++) {
-            var object = res[i];
-            var loc = object.get('location');
-            var marker = {
-                  id: i,
-                  coords: {latitude: loc.latitude,
-                          longitude: loc.longitude},
-                  options: {
-                    labelContent: object.get('name'),
-                    icon: "/portal_admin/markers/paleblue_MarkerS.png", 
-                  }
-            };
-            $scope.stopsMarkers.push( marker );
+    console.log("Successfully retrieved " + res.length + " stops.");
+    $scope.$apply(function () {
+      result.forEach((stop, index) => {
+        let loc = stop.get('location');
+        let marker = {
+          id: index,
+          coords: { latitude: loc.latitude, longitude: loc.longitude },
+          options: {
+            labelContent: stop.get('name'),
+            icon: "/portal_admin/markers/paleblue_MarkerS.png", 
           }
-        });
-      },
-      error: function(err) { alert("get stops error: "+err.code+" "+err.message); }
+        };
+        $scope.stopsMarkers.push( marker );
+      });
     });
   }
     
