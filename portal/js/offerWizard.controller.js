@@ -39,13 +39,9 @@ angular.module('lunchalert-portal')
     }
 
     var loadTemplate = function() {
-      var query1 = new Parse.Query(CardTemplate);
-      var query2 = new Parse.Query(CardTemplate);
-      query1.equalTo("vendor", getCurrentVendor() );  /* templates for this vendor  */
-      query2.equalTo("vendor", null );         /* OR templates for ANY vendor */
-      var query = Parse.Query.or(query1, query2);
-      query.equalTo("default", true ); 
-      query.find().then(function(templates) {
+      Parse.Cloud.run("getCardTemplates", {
+        onlyDefaults: true,
+      }).then(function(templates) {
           var template = pickTheDefaultTemplate( templates );
           $scope.card.campaign.template = template;
           $scope.card.initTemplate(function() {
