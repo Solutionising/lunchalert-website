@@ -12,18 +12,20 @@ function( $scope, $rootScope, $location, $filter ) {
   }
   $scope.archiveVan = function(van, $event) {
     $event.stopPropagation();
-    van.archive = true;
-    van.parseObject.set("archive", true);
-    van.parseObject.save()
+    Parse.Cloud.run("archiveVan", {
+      vanId: van.objId
+    })
     .then(result => {
       console.log("archive success", result);
-      var index = $scope.vanList.indexOf(van);
-      if (index > -1) $scope.vanList.splice(index, 1);
-      $scope.$apply();
+      $scope.$apply(function() {
+        van.archive = true;
+        var index = $scope.vanList.indexOf(van);
+        if (index > -1) $scope.vanList.splice(index, 1);
+      });
     })
-    // .catch(error => {
-    //   console.log("archive error", error);
-    // });
+    .catch(error => {
+      console.log("archive error", error);
+    });
   }
 
   /* Work out the difference in days between two dates */
@@ -71,7 +73,6 @@ function( $scope, $rootScope, $location, $filter ) {
             }
 
             van = {
-                id: i,
                 objId: res[i].id,
                 vanId: res[i].get("vanId"),
                 vanIdCrop: res[i].get("vanId").substr(0,5),
