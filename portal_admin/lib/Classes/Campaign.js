@@ -105,7 +105,7 @@ Campaign.prototype.setOnlyTime = function(parseColumn, timeStr) {
   if (!d) d=new Date();
   var hours = timeStr.substr(0, 2 );
   var mins = timeStr.substr(-2, 2);
-  d.setHours(hours, mins, 00, 0);
+  d.setHours(hours, mins, 0, 0);
   this.set(parseColumn, d);
 }
 Campaign.prototype.getOnlyTime = function(parseColumn) {

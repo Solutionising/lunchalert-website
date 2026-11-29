@@ -32,25 +32,22 @@ function RegisterController($scope, $location, $rootScope) {
         latitude: 53.47, /* making something up */
         longitude: -2.24
       });
-      var user = new Parse.User();
-      user.set("username", $scope.user.email.toLowerCase());
-      user.set("password", $scope.user.password);
-      user.set("email", $scope.user.email);
-      user.set("businessName", $scope.user.businessName);
-      user.set("businessNameSearch", $scope.user.businessName.toLowerCase());
-      user.set("location", point);
-
-      user.signUp(null, {
-        success: function(user) {
+      Parse.Cloud.run("registerVendorUser", {
+        email: $scope.user.email,
+        password: $scope.user.password,
+        businessName: $scope.user.businessName,
+        location: point
+      }, {
+        success: function(userId) {
           //$ionicLoading.hide();
           //$rootScope.user = user;
           //$rootScope.isLoggedIn = true;
           /* Move to Home screen, but change the back button to the home button */
           //$ionicHistory.nextViewOptions( {disableBack: true} );
-          $scope.error.good = 'User account created. objectId= '+user.id;
+          $scope.error.good = 'User account created. objectId= '+userId;
           //$location.path('/portal');
           $scope.$apply();
-        },error: function(user, err) { /* Sign-up error */
+        },error: function(err) { /* Registration error */
           //$ionicLoading.hide();
           console.log('Error signing-up\n'+'code: '+err.code+' message: '+err.message +'\n');
           if (err.code === 125) {
@@ -61,7 +58,7 @@ function RegisterController($scope, $location, $rootScope) {
             $scope.error.message = 'Cannot connect to the internet';
             //$ionicLoading.show({template: '<i class="icon ion-close-circled"></i> Cannot connect to the internet', duration: 3000});
           }else{
-            $scope.error.message = "Error signing-up, code "+err.code;
+            $scope.error.message = err.message || "Error registering vendor, code "+err.code;
           }
           $scope.$apply();
         }

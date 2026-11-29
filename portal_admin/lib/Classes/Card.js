@@ -62,13 +62,9 @@ function unpackTemplateVariables(cards) {
 Card.prototype.initTemplate = function( callback ) {
   var campaign = this.campaign;
   var template = campaign.get("template");
-  template.fetch({
-    success: function(tmpl) {
-        campaign.defaultTemplateVariables( tmpl );
-        this.unpackTemplateVariable( );
-        callback();
-    }.bind(this)
-  });
+  campaign.defaultTemplateVariables(template);
+  this.unpackTemplateVariable();
+  callback();
 }
 
 /* take the template and Campaign Variables and create the card HTML, overwriting it */
@@ -91,25 +87,16 @@ Card.prototype.compileTemplate = function(cardTemplate, variables) {
     }
     var vendor = this.get("vendor");
     replacements['vendorid'] = vendor.id;
-    vendor.fetch({
-      success: function(vend) {
-        replacements['vendor'] = vend.get("businessName");
-        
-        cardTemplate.fetch({
-          success: function(ctemplate) {
-              /* Use lodash template function to create the card html*/
-              _.templateSettings.interpolate = /{{([\s\S]+?)}}/g;
-              var compiled = _.template( ctemplate.get('html') );
-              var html = compiled( replacements );
-              resolve( html );
-          },
-          error: function(e) {reject(e)}
-        });
-
-      }
-    });
+    Parse.Cloud.run("getVendor", { vendorId: vendor.id })
+    .then(vendorInfo => {
+      replacements['vendor'] = vendorInfo.businessName;
+      /* Use lodash template function to create the card html*/
+      _.templateSettings.interpolate = /{{([\s\S]+?)}}/g;
+      var compiled = _.template(cardTemplate.get('html'));
+      resolve(compiled(replacements));
+    })
+    .catch(e => reject(e));
   });
-
 
 }
 

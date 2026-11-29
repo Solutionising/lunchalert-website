@@ -132,50 +132,39 @@ function($scope, $location, $rootScope) {
 
 
   $scope.saveCard = function(card, cardForm) {
-    card.save({
-      success: function(c) {
-        console.log("Saved card "+card.get("title") );
-        if (card.campaign) {
-          //console.log(card.campaign);
-          card.campaign.save({
-            success: function(campaign) {
-              console.log("Saved campaign "+card.get("title") );    
-              $scope.$apply(function() {
-                //card.saveText="Saved";
-                cardForm.$setPristine();
-              });
-            }, error: function(e) {console.log("Save Campaign error ("+e.code+") "+e.message);}
-          });
-        }else {
-          $scope.$apply(function() {
-            //card.saveText="Saved";
-            cardForm.$setPristine();
-          });
-        }
-      }, error: function(e) {console.log("Save Card error ("+e.code+") "+e.message);}
+    Parse.Cloud.run("saveCardAndCampaign", {
+      userId: getCurrentVendor().id,
+      card: card,
+      campaign: card.campaign
+    }).then(function(result) {
+      card.id = result.cardId;
+      if (campaign) {
+        card.campaign.id = result.campaignId;
+        console.log("Saved card and campaign "+card.get("title"));
+      }else{
+        console.log("Saved card "+card.get("title"));
+      }
+      $scope.$apply(function() {
+        cardForm.$setPristine();
+      });
+    }, function(e) {
+      console.log("Save Card and Campaign error ("+e.code+") "+e.message);
     });
   };
   $scope.deleteCard = function(card) {
     var t = card.get("title");
     var campaign = card.campaign;
-    card.destroy({
-      success: function(c) {
-        console.log("Deleted Card "+t );
-        if (campaign) {
-          campaign.destroy({
-            success: function(ca) {
-              console.log("Deleted campaign ");    
-              $scope.$apply(function() {
-                removeFromArray($scope.cards, card);
-              });
-            }, error: function(e) {console.log("Delete Campaign error ("+e.code+") "+e.message);}
-          });
-        }else{
-          $scope.$apply(function() {
-            removeFromArray($scope.cards, card);
-          });
-        }
-      }, error: function(e) {console.log("Delete Card error ("+e.code+") "+e.message);}
+    Parse.Cloud.run("deleteCardAndCampaign", {
+      userId: getCurrentVendor().id,
+      card: card,
+      campaign: campaign
+    }).then(function() {
+      console.log("Deleted Card "+t);
+      $scope.$apply(function() {
+        removeFromArray($scope.cards, card);
+      });
+    }, function(e) {
+      console.log("Delete Card and Campaign error ("+e.code+") "+e.message);
     });
   };
   

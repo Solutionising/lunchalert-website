@@ -194,7 +194,6 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
   /***************************** load Installs(), Customers Markers **************************************/
   function loadInstalls() {
     // Get the Customer Installs data from the Parse server
-    var query = new Parse.Query(Parse.Installation);
     var usr = Parse.User.current();
     if ($scope.swm=="") {
       var swm = usr.id;
@@ -215,9 +214,8 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
 
     Parse.Cloud.run("getCustInstalls", {
         userid: swm, /* The S is put on by the cloud code; can ignore here */
-        dateFrom: fromDate, //$scope.dateFrom,
-        dateTo: toDate, //$scope.dateTo,
-        vanId: 0 //$scope.vanId
+        fromDate: fromDate,
+        toDate: toDate
     },{
       success:function(res) {
         for (var i = 0; i < res.length; i++) {
@@ -274,36 +272,32 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
   /*************************** load Arrivals(), Vendor Markers *****************************************/
   function loadArrivals() {
     // Get the Arrivals data from the Parse server
-    var Arrival = Parse.Object.extend("Arrival");
-    var query = new Parse.Query(Arrival);
     if ($scope.swm=="") {
-      var usr = Parse.User.current();
+      var swm = Parse.User.current().id;
     }else{
-      var usr=new Parse.User();
-      usr.id = $scope.swm;
+      var swm = $scope.swm;
     }
-
-    query.equalTo('vendor', usr);
 
     /* Set a Date range */
+    var fromDate = null, toDate = null;
     if ($scope.arrivalFromDate!=null & $scope.arrivalFromDate!="") {
-      query.greaterThan("createdAt", new Date($scope.arrivalFromDate));
+      fromDate = new Date($scope.arrivalFromDate);
     }
     if ($scope.arrivalToDate!=null & $scope.arrivalToDate!="") {
-      var d=new Date($scope.arrivalToDate);
-      d.setHours(23); d.setMinutes(59); d.setSeconds(59); /* needs to be the end of this day to be inclusive */
-      query.lessThan("createdAt", d);
+      toDate = new Date($scope.arrivalToDate);
     }
 
+    var vanId = null;
     if ($scope.selectedVan!=null & $scope.selectedVan!="") {
-      query.equalTo('vanId', $scope.vanList[$scope.selectedVan].vanId );
+      vanId = $scope.vanList[$scope.selectedVan].vanId;
     }
-    //var d = new Date(document.getElementById('fromdate').value)
-    //alert ("from date "+ d.getDate()+" "+ d.getMonth()+" "+ d.getFullYear() );
 
-    query.limit(1000);  /* default is 100, but we need as many results as we can */
-
-    query.find({
+    Parse.Cloud.run("getArrivals", {
+      userid: swm,
+      fromDate: fromDate,
+      toDate: toDate,
+      vanId: vanId
+    },{
       success: function(res) {
         //alert("Successfully retrieved " + res.length + " arrival records.");
         $scope.$apply(function () {
