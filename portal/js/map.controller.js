@@ -234,7 +234,7 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
     }
 
     try {
-      result = await Parse.Cloud.run("getCustInstalls", {
+      result = await Parse.Cloud.run("getArrivals", {
         fromDate, toDate, vanId,
         ...($scope.swm ? {userId: $scope.swm}: {}),
       });
@@ -312,7 +312,7 @@ function( $scope, $rootScope, $location, uiGmapGoogleMapApi ) {
       alert("get Stops error: "+err.code+" "+err.message); return;
     }
 
-    console.log("Successfully retrieved " + res.length + " stops.");
+    console.log("Successfully retrieved " + result.length + " stops.");
     $scope.$apply(function () {
       result.forEach((stop, index) => {
         let loc = stop.get('location');

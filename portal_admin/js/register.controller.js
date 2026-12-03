@@ -9,34 +9,36 @@ function RegisterController($scope, $location, $rootScope) {
   /* The Register button presssed */
   $scope.register = function() {
     $scope.error.message = '';
-    // $scope.loading = $ionicLoading.show({
-    //     content: 'Sending',    animation: 'fade-in',
-    //     showBackdrop: true,    maxWidth: 200,
-    //     showDelay: 0
-    // });
 
       /* Sanity checks */
       if (!$scope.user.email) {
-        $scope.error.message = 'Please enter a valid email address';
+        $scope.error.message = 'Please enter a valid email address'; return;
       }else if (!$scope.user.password) {
-        $scope.error.message = 'Please create a password';
+        $scope.error.message = 'Please create a password'; return;
       }else if (!$scope.user.businessName) {
-        $scope.error.message = 'Enter your business name as it will appear to customers using the app';
+        $scope.error.message = 'Enter your business name as it will appear to customers using the app'; return;
       }
-      // if ($scope.error.message) {
-      //   $ionicLoading.hide();
-      //   $scope.$apply();
-      //   return;
-      // }
-      var point = new Parse.GeoPoint({
-        latitude: 53.47, /* making something up */
-        longitude: -2.24
-      });
+      else if (
+        ($scope.user.lat || $scope.user.lon) &&
+        (isNaN(parseFloat($scope.user.lat)) || isNaN(parseFloat($scope.user.lon)))
+      ) {
+        $scope.error.message = 'Enter correct latitude and longitude numbers';
+        return;
+      }
+
+      let townLocation;
+      if ($scope.user.lat && $scope.user.lon) {
+        townLocation = new Parse.GeoPoint({
+          latitude: parseFloat($scope.user.lat),
+          longitude: parseFloat($scope.user.lon),
+        });
+      }
       Parse.Cloud.run("registerVendorUser", {
         email: $scope.user.email,
         password: $scope.user.password,
         businessName: $scope.user.businessName,
-        location: point
+        location: townLocation,
+        tagLine: $scope.user.tagLine,
       }, {
         success: function(userId) {
           //$ionicLoading.hide();
