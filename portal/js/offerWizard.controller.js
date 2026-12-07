@@ -59,16 +59,23 @@ angular.module('lunchalert-portal')
     }
 
     /* save the card & campaign parse objects */
-    $scope.saveCard = async function() {
-      try {
-        await Parse.Cloud.run("saveCardAndCampaign", {
-          card: $scope.card,
-          campaign: $scope.card.campaign
+    $scope.saveCard = function() {
+      return new Promise(function(resolve, reject) {
+        var card = $scope.card;
+        card.save({
+          success: function(c) {
+            if (card.campaign) {
+              card.campaign.save({
+                success: function(campaign) {
+                  resolve();
+                }, error: function(e) {console.log("Save Campaign error ("+e.code+") "+e.message); reject()}
+              });
+            }else {
+              resolve();
+            }
+          }, error: function(e) {console.log("Save Card error ("+e.code+") "+e.message); reject()}
         });
-      } catch (e) {
-        console.log("Save Card and Campaign error ("+e.code+") "+e.message);
-        throw e;
-      }
+      });
     };
 
     $scope.finished = async function() {
@@ -79,7 +86,7 @@ angular.module('lunchalert-portal')
       }
       await checkIfShouldSendNotiNow($scope.card);
       await $scope.saveCard();
-      if ( !$rootScope.currentCard ) {
+      if ( !$rootScope.currentCard && $rootScope.cards) {
         $rootScope.cards.push($scope.card);
       }
       notifyUs();
@@ -200,19 +207,23 @@ angular.module('lunchalert-portal')
 
     /*
      * Delete a campaign and card
+     *
+     * * TODO should this live in a lib/classes/* prototype instead?
      */
-    $scope.deleteOffer = async function() {
+    $scope.deleteOffer = function() {
       var campaign = $scope.card.campaign;
-
-      try {
-        await Parse.Cloud.run("deleteCardAndCampaign", {
-          card: $scope.card,
-          campaign: campaign
-        });
-      } catch (e) {
-        console.log("Delete Card and Campaign error ("+e.code+") "+e.message);
-        return;
-      }
+  
+      $scope.card.destroy({
+        success: function(c) {
+          if (campaign) {
+            campaign.destroy({
+              success: function(ca) {
+              },
+              error: function(e) {console.log("Delete Campaign error ("+e.code+") "+e.message);}
+            });
+          }
+        }, error: function(e) {console.log("Delete Card error ("+e.code+") "+e.message);}
+      });
 
       // Remove card from array to force display to update iommediately
       $rootScope.cards = $rootScope.cards.filter(function( card ) {

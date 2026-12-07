@@ -94,8 +94,7 @@ Card.prototype.compileTemplate = function(cardTemplate, variables) {
       _.templateSettings.interpolate = /{{([\s\S]+?)}}/g;
       var compiled = _.template(cardTemplate.get('html'));
       resolve(compiled(replacements));
-    })
-    .catch(e => reject(e));
+    });
   });
 
 }

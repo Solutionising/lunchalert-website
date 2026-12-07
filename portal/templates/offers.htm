@@ -14,7 +14,7 @@
     </div>
     <div class="item" ng-repeat="card in cards | orderBy:'order' ">
         <div class="image">
-          <img ng-if="card.campaign.picture" src="{{card.campaign.picture}}">
+          <cardpreview ng-if="card.html" card="card" html="card.html" mywidth="175" myheight="132"></cardpreview>
         </div>
         <div class="content">
           <a class="header">{{card.title}}</a>

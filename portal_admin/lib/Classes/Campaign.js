@@ -42,35 +42,33 @@ Campaign.prototype.__defineSetter__("template", function(val) { return this.set(
 Campaign.prototype.__defineGetter__("templateVariables", function() { return this.get("templateVariables"); });
 Campaign.prototype.__defineSetter__("templateVariables", function(val) { return this.set("templateVariables",val) });
 Campaign.prototype.__defineGetter__("message", function() { 
-  return tvFind(this.templateVariables,"message").value; 
+  return tvFind(this.templateVariables,"message")?.value; 
 });
 Campaign.prototype.__defineSetter__("message", function(val) { 
   var tv = tvFind(this.templateVariables,"message"); 
-  tv.value = val;
+  if (tv) tv.value = val;
 });
 Campaign.prototype.__defineGetter__("title", function() { 
-  return tvFind(this.templateVariables,"title").value; 
+  return tvFind(this.templateVariables,"title")?.value; 
 });
 Campaign.prototype.__defineSetter__("title", function(val) { 
   var tv = tvFind(this.templateVariables,"title"); 
-  tv.value = val;
+  if (tv) tv.value = val;
 });
 
 Campaign.prototype.__defineGetter__("picture", function() { 
-  return tvFind(this.templateVariables,"picture").value; 
+  return tvFind(this.templateVariables,"picture")?.value; 
 });
 Campaign.prototype.__defineSetter__("picture", function(val) { 
   var tv = tvFind(this.templateVariables,"picture"); 
-  tv.value = val;
+  if (tv) tv.value = val;
 });
 
-function tvFind(tv, search) {
-  if(Array.isArray(tv)) {
-    for (var n=0; n<tv.length; n++) {
-      if (tv[n].name == search) return tv[n];
+function tvFind(templateVariables, search) {
+  if(Array.isArray(templateVariables)) {
+    for (let variable of templateVariables) {
+      if (variable.name == search) return variable;
     }
-  } else {
-    return '';
   }
 }
 
