@@ -3,13 +3,14 @@ angular.module('lunchalert-portal')
 .controller('vansCtrl', ['$scope', '$rootScope', '$location', '$filter',
 function( $scope, $rootScope, $location, $filter ) {
 
+  if (!$rootScope.isLoggedIn) { /* redirect if not logged in */
+    $location.path('/login');
+  }
+
   var usrObj = Parse.User.current();
   var swm = usrObj.id;
   var vendorObj = $scope.swmId ? newParseUser($scope.swmId) : Parse.User.current();
 
-  if ($rootScope.isLoggedIn==false) { /* redirect if not logged in */
-    $location.path('/login');
-  }
   $scope.archiveVan = function(van, $event) {
     $event.stopPropagation();
     Parse.Cloud.run("archiveVan", {

@@ -9,10 +9,8 @@ function(uiGmapGoogleMapApiProviders) {
 }])
 
 
-.controller('HomeCtrl', ['$scope', '$location', '$rootScope',
-function($scope, $location, $rootScope) {
-
-  /* @TODO: Put a fancy menu page here */
+.controller('HomeCtrl', ['$location', '$rootScope',
+function($location, $rootScope) {
 
   if ($rootScope.isLoggedIn) { /* redirect if not logged in */
     $location.path('/portal');

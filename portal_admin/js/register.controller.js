@@ -6,6 +6,10 @@ function RegisterController($scope, $location, $rootScope) {
   $scope.user = {};
   $scope.error = {};
 
+  if (!$rootScope.isLoggedIn) { /* redirect if not logged in */
+    $location.path('/login');
+  }
+
   /* The Register button presssed */
   $scope.register = function() {
     $scope.error.message = '';

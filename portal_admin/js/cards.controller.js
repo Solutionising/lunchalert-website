@@ -1,7 +1,10 @@
 angular.module('lunchalert-portal')
 
-.controller('CardsCtrl', ['$scope', '$timeout',
-function($scope, $timeout) {
+.controller('CardsCtrl', ['$scope', '$timeout', '$rootScope', '$location',
+function($scope, $timeout, $rootScope, $location) {
+  if (!$rootScope.isLoggedIn) { /* redirect if not logged in */
+    $location.path('/login');
+  }
 
   /*******************************************************************************/
   $scope.cards = [];

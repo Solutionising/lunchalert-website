@@ -2,6 +2,9 @@ angular.module('lunchalert-portal')
 
 .controller('offerWizardCtrl', ['$scope',  '$location', '$rootScope',
   function($scope,  $location, $rootScope) {
+    if (!$rootScope.isLoggedIn) { /* redirect if not logged in */
+      $location.path('/login');
+    }
 
     $scope.card = null;
     $scope.page = 1;
