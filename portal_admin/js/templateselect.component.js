@@ -30,16 +30,18 @@ angular.module('lunchalert-portal')
 
     /* load a list of possible templates that are available for this vendor */
     this.loadTemplates = function() {
-      Parse.Cloud.run("getCardTemplates", {
-        userid: this.vendor.id
-      }).then(function(templates) {
-        $scope.$apply(function() {
-          console.log("got "+templates.length+" templates");
-          $scope.templates = templates;
+      try {
+        Parse.Cloud.run("getCardTemplates", {
+          userid: this.vendor.id
+        }).then(function(templates) {
+          $scope.$apply(function() {
+            console.log("got "+templates.length+" templates");
+            $scope.templates = templates;
+          });
         });
-      }).catch(function(err) {
+      } catch(err){
         console.log("Error finding CardTemplates ("+err.code+") "+err.message);
-      });
+      }
     }
     /* click on one of the templates from the list. Generate new card & campaign objects */
     $scope.templateClick = function(template) {

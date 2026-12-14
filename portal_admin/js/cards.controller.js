@@ -1,7 +1,7 @@
 angular.module('lunchalert-portal')
 
-.controller('CardsCtrl', ['$scope', '$location', '$rootScope',
-function($scope, $location, $rootScope) {
+.controller('CardsCtrl', ['$scope', '$timeout',
+function($scope, $timeout) {
 
   /*******************************************************************************/
   $scope.cards = [];
@@ -198,8 +198,10 @@ function($scope, $location, $rootScope) {
     // the modal creates the new card & campaign objects, add them to  
     $scope.cards.push( newCard );
 
-    newCard.initTemplate(function() {
-      $scope.applyTemplateVariables( newCard );
+    $timeout(function() {
+      newCard.initTemplate(function() {
+        $scope.applyTemplateVariables( newCard );
+      });
     });
   }
   
